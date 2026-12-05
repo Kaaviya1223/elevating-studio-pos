@@ -18,6 +18,7 @@ export default function SellPage({ cart, setCart }) {
   const [receipt, setReceipt] = useState(null); // the last completed sale, or null
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true); // true until the first load finishes
 
   async function loadProducts() {
     try {
@@ -30,6 +31,8 @@ export default function SellPage({ cart, setCart }) {
       );
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -110,12 +113,16 @@ export default function SellPage({ cart, setCart }) {
             return (
               <button
                 key={product.id}
-                className={isLowStock(product) ? 'product-tile low-stock' : 'product-tile'}
+                className={[
+                  'product-tile',
+                  isLowStock(product) ? 'low-stock' : '',
+                  product.stock === 0 ? 'sold-out' : '',
+                ].join(' ')}
                 disabled={left <= 0 || receipt !== null}
                 onClick={() => changeQuantity(product.id, 1)}
               >
                 <strong>{product.name}</strong>
-                <span>{formatCents(product.price_cents)}</span>
+                <span className="tile-price">{formatCents(product.price_cents)}</span>
                 <span className="small stock-text">
                   {product.stock === 0
                     ? 'Sold out'
@@ -128,7 +135,10 @@ export default function SellPage({ cart, setCart }) {
           })}
         </div>
 
-        {products.length === 0 && <p className="muted">No products. Add some on the Products tab.</p>}
+        {loading && <p className="muted">Loading products…</p>}
+        {!loading && products.length === 0 && (
+          <p className="muted">No products. Add some on the Products tab.</p>
+        )}
         {products.length > 0 && visibleProducts.length === 0 && (
           <p className="muted">No products match "{search}".</p>
         )}

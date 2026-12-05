@@ -4,8 +4,9 @@
 //
 // Props:
 //   sale    - { id, total_cents, created_at, items: [...] } from the server
-//   onClose - called when the button at the bottom is clicked
+//   onClose - called when the main button at the bottom is clicked
 //   closeLabel - text for that button (e.g. "New sale")
+// There is also a Print button that prints just the receipt.
 
 import { formatCents } from '../money.js';
 import { formatDateTime } from '../dates.js';
@@ -38,9 +39,15 @@ export default function Receipt({ sale, onClose, closeLabel = 'Close' }) {
         </tfoot>
       </table>
 
-      <button className="primary" onClick={onClose}>
-        {closeLabel}
-      </button>
+      <p className="receipt-thanks">Thank you for visiting!</p>
+
+      <div className="receipt-actions">
+        <button className="primary" onClick={onClose}>
+          {closeLabel}
+        </button>
+        {/* Opens the browser's print dialog. CSS (@media print) prints only the receipt. */}
+        <button onClick={() => window.print()}>Print</button>
+      </div>
     </div>
   );
 }

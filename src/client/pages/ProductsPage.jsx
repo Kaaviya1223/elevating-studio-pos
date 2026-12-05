@@ -12,6 +12,8 @@ export default function ProductsPage() {
   const [editing, setEditing] = useState(null); // the product being edited, or null
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true); // true until the first load finishes
+  const [message, setMessage] = useState(''); // green "Saved" message, or ''
 
   // Fetch the latest list from the server.
   async function loadProducts() {
@@ -20,6 +22,8 @@ export default function ProductsPage() {
       setError('');
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -30,24 +34,34 @@ export default function ProductsPage() {
 
   // Called by ProductForm. If this throws, the form shows the error message.
   async function handleSave(data) {
+    setMessage('');
     if (editing) {
       await updateProduct(editing.id, data);
       setEditing(null);
+      setMessage(`Saved changes to "${data.name}".`);
     } else {
       await createProduct(data);
+      setMessage(`Added "${data.name}".`);
     }
     await loadProducts();
   }
 
   async function handleDelete(product) {
     if (!window.confirm(`Delete "${product.name}"? Past sales will keep their records.`)) return;
+    setMessage('');
     try {
       await deleteProduct(product.id);
       if (editing?.id === product.id) setEditing(null);
+      setMessage(`Deleted "${product.name}".`);
       await loadProducts();
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function startEditing(product) {
+    setMessage(''); // an old "Saved" message would be confusing while editing
+    setEditing(product);
   }
 
   // Worked out from state on every render (no extra state needed).
@@ -68,6 +82,7 @@ export default function ProductsPage() {
         onCancel={() => setEditing(null)}
       />
 
+      {message && <p className="success">{message}</p>}
       {error && <p className="error">{error}</p>}
 
       {lowStockCount > 0 && (
@@ -110,7 +125,7 @@ export default function ProductsPage() {
               <td className="num">{formatCents(product.price_cents)}</td>
               <td className="num">{product.stock}</td>
               <td className="actions">
-                <button onClick={() => setEditing(product)}>Edit</button>
+                <button onClick={() => startEditing(product)}>Edit</button>
                 <button className="danger" onClick={() => handleDelete(product)}>
                   Delete
                 </button>
@@ -120,9 +135,11 @@ export default function ProductsPage() {
           {visibleProducts.length === 0 && (
             <tr>
               <td colSpan="4" className="muted">
-                {products.length === 0
-                  ? 'No products yet. Add one above.'
-                  : `No products match "${search}".`}
+                {loading
+                  ? 'Loading products…'
+                  : products.length === 0
+                    ? 'No products yet. Add one above.'
+                    : `No products match "${search}".`}
               </td>
             </tr>
           )}

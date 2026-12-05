@@ -4,6 +4,8 @@ A simple Point of Sale (POS) web app for a small café. Staff can manage product
 
 React (Vite) frontend, Node.js + Express backend, SQLite database (better-sqlite3).
 
+![Sell page: product tiles on the left, cart on the right](docs/screenshot-sell.png)
+
 ---
 
 ## 1. Tools used
@@ -112,17 +114,17 @@ npm start
 | Name | What it does | File |
 |---|---|---|
 | `App` | Shows the header with the Sell / Products / Sales tabs and the selected page. Holds the **cart** state, so the cart is kept when switching tabs. Shows the number of items in the cart on the Sell tab. | `src/client/App.jsx` |
-| `SellPage` | Product tiles (with search and low stock highlight) on the left, the cart and its total on the right. After checkout, shows the receipt. Gets `cart` and `setCart` from `App`. | `src/client/pages/SellPage.jsx` |
+| `SellPage` | Product tiles (with search and low stock highlight) on the left, the cart and its total on the right. After checkout, shows the receipt. Shows "Loading products…" until the list arrives. Gets `cart` and `setCart` from `App`. | `src/client/pages/SellPage.jsx` |
 | `SellPage` → `loadProducts` | Loads products from the server and removes any cart lines whose product has been deleted. | `src/client/pages/SellPage.jsx` |
 | `SellPage` → `changeQuantity`, `removeLine`, `quantityInCart` | Add or take away one of a product, remove a line, and count how many of a product are already in the cart (used to stop adding more than the stock). | `src/client/pages/SellPage.jsx` |
 | `SellPage` → `handleCheckout` | Sends the cart to the server. On success shows the receipt and empties the cart; on failure shows the server's message. Reloads products either way so stock numbers are fresh. | `src/client/pages/SellPage.jsx` |
-| `ProductsPage` | Product form, low stock warning, search box and product table with Edit and Delete buttons. | `src/client/pages/ProductsPage.jsx` |
-| `ProductsPage` → `loadProducts`, `handleSave`, `handleDelete` | Load the list; add or update a product (then reload); delete a product after a confirm box (then reload). | `src/client/pages/ProductsPage.jsx` |
+| `ProductsPage` | Product form, a green message after a product is added, saved or deleted, low stock warning, search box and product table with Edit and Delete buttons. Shows "Loading products…" until the list arrives. | `src/client/pages/ProductsPage.jsx` |
+| `ProductsPage` → `loadProducts`, `handleSave`, `handleDelete`, `startEditing` | Load the list; add or update a product (then reload); delete a product after a confirm box (then reload); open a product in the form for editing. | `src/client/pages/ProductsPage.jsx` |
 | `ProductForm` | One form for both adding and editing a product. | `src/client/components/ProductForm.jsx` |
 | `ProductForm` → `handleSubmit` | Checks the inputs, converts the price with `parseToCents`, and calls `onSave`. Shows any error, including errors from the server. Clears the form after adding. | `src/client/components/ProductForm.jsx` |
-| `SalesPage` | List of past sales (newest first) with a count and grand total. Clicking a sale shows its receipt; "Back to sales" returns to the list. | `src/client/pages/SalesPage.jsx` |
+| `SalesPage` | List of past sales (newest first) with a count and grand total. Clicking a sale shows its receipt; "Back to sales" returns to the list. Shows "Loading sales…" until the list arrives. | `src/client/pages/SalesPage.jsx` |
 | `SalesPage` → `openSale` | Loads one sale with its items and shows its receipt. | `src/client/pages/SalesPage.jsx` |
-| `Receipt` | Shows one saved sale: number, date and time, each line (quantity, name, price each, line total) and the total. Used after checkout and in sales history. | `src/client/components/Receipt.jsx` |
+| `Receipt` | Shows one saved sale: number, date and time, each line (quantity, name, price each, line total) and the total. Used after checkout and in sales history. Has a Print button that prints only the receipt. | `src/client/components/Receipt.jsx` |
 
 ---
 
@@ -131,6 +133,7 @@ npm start
 **Products**
 - Add, edit and delete products (name, price, stock).
 - Input is checked in the browser for quick feedback, and again on the server.
+- A short message confirms each add, save and delete.
 - Search products by name.
 - Low stock warning: products with 5 or fewer in stock are highlighted, and a banner shows how many there are.
 
@@ -138,13 +141,23 @@ npm start
 - Tap product tiles to add them to the cart; change quantities with − and +, or remove a line.
 - You cannot add more of a product than is in stock; sold-out products are disabled.
 - The cart shows the total and is kept when switching tabs (it is cleared if the page is reloaded).
-- Checkout saves the sale, reduces stock and shows a receipt.
+- Checkout saves the sale, reduces stock and shows a receipt, which can be printed.
 - If stock changed in the meantime, checkout is refused with a clear message, e.g. "Only 1 × Chai Latte left in stock".
 - Search products by name; low stock products are highlighted.
 
 **Sales history**
 - List of all sales, newest first, with date and time, number of items and total, plus the number of sales and grand total.
-- Click a sale to see its receipt.
+- Click a sale to see (and print) its receipt.
+
+**Look**
+- Café style with plain CSS: cream background, espresso brown and caramel colours, menu-card product tiles, and a paper-slip receipt.
+- Works on narrow (phone) screens.
+
+**Screenshots**
+
+| Products | Sales history | Receipt |
+|---|---|---|
+| ![Products page with low stock warning](docs/screenshot-products.png) | ![Sales history list](docs/screenshot-sales.png) | ![Receipt opened from sales history](docs/screenshot-receipt.png) |
 
 ---
 
@@ -154,6 +167,7 @@ npm start
 elevating-studio-pos/
 ├── package.json            # scripts: postinstall (build), build, start
 ├── vite.config.js          # React app is in src/client, built into dist/
+├── docs/                   # screenshots used in this README
 ├── database/
 │   ├── schema.sql          # tables: products, sales, sale_items
 │   ├── seed.sql            # 8 sample café products

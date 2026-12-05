@@ -21,7 +21,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>Café POS</h1>
+        <h1>
+          <span aria-hidden="true">☕</span> Café POS
+        </h1>
         <nav>
           {TABS.map((name) => (
             <button

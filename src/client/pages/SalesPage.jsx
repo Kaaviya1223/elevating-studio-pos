@@ -11,12 +11,14 @@ export default function SalesPage() {
   const [sales, setSales] = useState([]);
   const [selected, setSelected] = useState(null); // the full sale being viewed, or null
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true); // true until the list has loaded
 
   // Load the list once when the page opens.
   useEffect(() => {
     getSales()
       .then(setSales)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   // The list only has totals, so fetch the full sale (with its items) on click.
@@ -44,7 +46,9 @@ export default function SalesPage() {
   return (
     <section>
       <p className="muted">
-        {sales.length} {sales.length === 1 ? 'sale' : 'sales'} · {formatCents(revenue)} in total
+        {loading
+          ? 'Loading sales…'
+          : `${sales.length} ${sales.length === 1 ? 'sale' : 'sales'} · ${formatCents(revenue)} in total`}
       </p>
 
       {error && <p className="error">{error}</p>}
@@ -73,7 +77,7 @@ export default function SalesPage() {
               </td>
             </tr>
           ))}
-          {sales.length === 0 && (
+          {!loading && sales.length === 0 && (
             <tr>
               <td colSpan="5" className="muted">
                 No sales yet. Make one on the Sell tab.

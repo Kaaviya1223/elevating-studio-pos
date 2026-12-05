@@ -1,4 +1,35 @@
-/* Plain CSS for the whole app. No UI library. */
+/* Plain CSS for the whole app. No UI library, no web fonts.
+   Cozy café look: cream page, espresso brown, caramel accents. */
+
+/* ----- Colours and fonts (change the look here) ----- */
+
+:root {
+  --cream: #f8f1e7;          /* page background */
+  --paper: #fffdf9;          /* cards and tiles */
+  --espresso: #3e2a1e;       /* header, primary buttons, main text accents */
+  --espresso-hover: #5c3f2c;
+  --caramel: #c98a4b;        /* hover borders, focus ring, active tab */
+  --caramel-light: #f4e4cf;  /* hover and selected backgrounds */
+  --text: #2e211a;
+  --muted: #75655a;
+  --line: #e8dccb;
+
+  --amber-bg: #fdecc8;
+  --amber-border: #e0a43a;
+  --amber-text: #6b4500;
+
+  --red-bg: #f8e4e1;
+  --red-border: #d9a39c;
+  --red-text: #9b2c22;
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --radius: 12px;
+  --shadow: 0 2px 6px rgba(62, 42, 30, 0.08);
+  --shadow-lift: 0 6px 14px rgba(62, 42, 30, 0.14);
+}
 
 * {
   box-sizing: border-box;
@@ -6,39 +37,98 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #f6f3ef;
-  color: #2b2b2b;
+  font-family: var(--font-sans);
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+h1,
+h2 {
+  font-family: var(--font-serif);
+  color: var(--espresso);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
 }
 
 .app {
-  max-width: 1000px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 0 16px 40px;
 }
 
+/* ----- Header and tabs ----- */
+
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0;
-  border-bottom: 2px solid #e0d8ce;
-  margin-bottom: 20px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  background: var(--espresso);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .header h1 {
   margin: 0;
-  font-size: 1.5rem;
-  color: #6b4226;
+  font-size: 1.6rem;
+  color: var(--cream);
 }
+
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 241, 231, 0.4);
+  background: transparent;
+  color: var(--cream);
+  font-weight: 600;
+}
+
+/* ":not(:disabled)" makes this rule more specific than the general
+   button hover below, so tabs keep a dark background on hover. */
+.tab:hover:not(:disabled) {
+  background: rgba(248, 241, 231, 0.14);
+  border-color: var(--caramel);
+}
+
+.tab.active:hover:not(:disabled) {
+  background: var(--caramel);
+}
+
+.tab.active {
+  background: var(--caramel);
+  border-color: var(--caramel);
+  color: var(--espresso);
+}
+
+/* ----- Buttons ----- */
 
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #c9bcae;
-  background: #fff;
-  border-radius: 6px;
-  padding: 6px 12px;
+  color: var(--text);
+  background: var(--paper);
+  border: 1px solid #d6c6b2;
+  border-radius: 10px;
+  padding: 7px 14px;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--caramel-light);
+  border-color: var(--caramel);
 }
 
 button:disabled {
@@ -46,49 +136,83 @@ button:disabled {
   opacity: 0.5;
 }
 
-.tab {
-  margin-left: 8px;
-}
-
-.tab.active {
-  background: #6b4226;
-  border-color: #6b4226;
+button.primary {
+  background: var(--espresso);
+  border-color: var(--espresso);
   color: #fff;
+  font-weight: 600;
 }
 
-.muted {
-  color: #888;
+button.primary:hover:not(:disabled) {
+  background: var(--espresso-hover);
+  border-color: var(--espresso-hover);
 }
 
-h2 {
-  margin: 0 0 12px;
-  font-size: 1.1rem;
+button.danger {
+  color: var(--red-text);
+  border-color: var(--red-border);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--red-bg);
+  border-color: var(--red-text);
+}
+
+button.small {
+  padding: 2px 9px;
+}
+
+/* Clear keyboard focus for everything you can tab to. */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--caramel);
+  outline-offset: 2px;
 }
 
 /* ----- Shared building blocks ----- */
 
 .card {
-  background: #fff;
-  border: 1px solid #e0d8ce;
-  border-radius: 8px;
-  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow);
 }
 
-button.primary {
-  background: #6b4226;
-  border-color: #6b4226;
-  color: #fff;
+.muted {
+  color: var(--muted);
 }
 
-button.danger {
-  color: #b3261e;
-  border-color: #e3b4b0;
+.small {
+  font-size: 0.82rem;
+}
+
+.num {
+  text-align: right;
 }
 
 .error {
-  color: #b3261e;
+  color: var(--red-text);
   margin: 8px 0;
+}
+
+.success {
+  color: #2f5d34;
+  background: #e6f2e2;
+  border: 1px solid #a9cfa0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin: 8px 0;
+}
+
+.warning {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
 }
 
 /* ----- Forms ----- */
@@ -104,35 +228,67 @@ button.danger {
   flex-direction: column;
   gap: 4px;
   font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
   flex: 1 1 150px;
 }
 
 input {
   font: inherit;
-  padding: 6px 8px;
-  border: 1px solid #c9bcae;
-  border-radius: 6px;
+  color: var(--text);
+  background: #fff;
+  padding: 8px 10px;
+  border: 1px solid #d6c6b2;
+  border-radius: 10px;
+}
+
+input:focus {
+  border-color: var(--caramel);
 }
 
 .form-actions {
   display: flex;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
-/* ----- Tables ----- */
+/* Search box on the Sell and Products pages */
+.search {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+/* ----- Tables (Products and Sales pages) ----- */
 
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate; /* "separate" lets the rounded corners show */
+  border-spacing: 0;
   padding: 0;
+  overflow: hidden;
 }
 
 .table th,
 .table td {
   text-align: left;
-  padding: 8px 12px;
-  border-bottom: 1px solid #eee6dc;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--espresso-hover);
+  background: var(--caramel-light);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .table th.num,
@@ -149,16 +305,44 @@ input {
   margin-left: 6px;
 }
 
-.table tr.selected {
-  background: #fbf3e8;
+.table tr.selected td {
+  background: var(--caramel-light);
 }
 
-.small {
-  font-size: 0.8rem;
+.table tr.clickable {
+  cursor: pointer;
 }
 
-button.small {
-  padding: 2px 8px;
+.table tr.clickable:hover td {
+  background: var(--caramel-light);
+}
+
+/* Low stock row on the Products page */
+.table tr.low-stock td {
+  background: #fff6e2;
+}
+
+.table tr.low-stock td:first-child {
+  box-shadow: inset 4px 0 0 var(--amber-border); /* amber stripe on the left */
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-text);
+}
+
+/* Keeps a single receipt from stretching across the whole screen,
+   and centres it on the page. */
+.narrow {
+  max-width: 420px;
+  margin: 0 auto;
 }
 
 /* ----- Sell page ----- */
@@ -166,43 +350,117 @@ button.small {
 /* Products on the left, cart on the right (stacked on narrow screens). */
 .sell-layout {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 16px;
+  grid-template-columns: 1fr 370px;
+  gap: 20px;
   align-items: start;
-}
-
-@media (max-width: 760px) {
-  .sell-layout {
-    grid-template-columns: 1fr;
-  }
 }
 
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
+/* Each product looks like a small menu card. */
 .product-tile {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  min-height: 120px;
   text-align: left;
-  padding: 12px;
-  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
 }
 
 .product-tile:hover:not(:disabled) {
-  border-color: #6b4226;
+  background: var(--paper);
+  border-color: var(--caramel);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.product-tile strong {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--espresso);
+}
+
+.tile-price {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--espresso);
+}
+
+.stock-text {
+  margin-top: auto; /* keeps the stock line at the bottom of the card */
+  color: var(--muted);
+}
+
+/* Low stock: warm amber border and text */
+.product-tile.low-stock {
+  border: 2px solid var(--amber-border);
+  background: #fffaf0;
+}
+
+.product-tile.low-stock .stock-text {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber-text);
+  font-weight: 700;
+}
+
+/* Sold out: muted red and clearly disabled */
+.product-tile.sold-out {
+  background: var(--red-bg);
+  border: 1px dashed var(--red-border);
+  box-shadow: none;
+  opacity: 1; /* not faded, so the text keeps enough contrast */
+}
+
+.product-tile.sold-out strong,
+.product-tile.sold-out .tile-price {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.product-tile.sold-out .stock-text {
+  color: var(--red-text);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ----- Cart: looks like an order ticket ----- */
+
+.cart {
+  border-top: 6px solid var(--espresso);
 }
 
 .cart-line {
   display: grid;
-  grid-template-columns: 1fr auto 70px auto;
+  grid-template-columns: 1fr auto 72px auto;
   gap: 8px;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #eee6dc;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.cart-name {
+  font-weight: 600;
+}
+
+.cart-name .muted {
+  font-weight: 400;
+}
+
+.cart-name .error {
+  margin: 2px 0 0;
 }
 
 .cart-qty {
@@ -212,104 +470,173 @@ button.small {
 }
 
 .cart-qty button {
-  padding: 2px 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
 }
 
-.num {
-  text-align: right;
+.cart-qty span {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 700;
 }
 
 .cart-total {
   display: flex;
   justify-content: space-between;
-  font-size: 1.2rem;
-  padding: 12px 0 4px;
+  align-items: baseline;
+  margin-top: 8px;
+  padding: 14px 0 6px;
+  border-top: 2px solid var(--espresso);
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--espresso);
 }
 
-/* ----- Receipt ----- */
+.cart-total strong {
+  font-size: 1.8rem;
+}
+
+/* Big Check out button, smaller Clear button next to it */
+.cart .form-actions .primary {
+  flex: 1;
+  padding: 14px;
+  font-size: 1.15rem;
+  border-radius: 12px;
+}
+
+/* ----- Receipt: looks like a paper slip ----- */
+
+.card.receipt {
+  background: #fff;
+  font-family: var(--font-mono);
+  border: 1px solid #e6e0d8;
+  border-radius: 4px;
+  box-shadow: var(--shadow-lift);
+  padding: 22px 20px;
+}
+
+.receipt h2 {
+  font-family: var(--font-mono);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.receipt > .muted {
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 0;
+}
 
 .receipt-lines {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .receipt-lines td,
 .receipt-lines th {
   padding: 6px 0;
   text-align: left;
-  border-bottom: 1px dashed #d8cfc4;
+  vertical-align: top;
 }
 
 .receipt-lines .num {
   text-align: right;
 }
 
+/* Dashed line above the total */
 .receipt-lines tfoot th {
-  font-size: 1.1rem;
-  border-bottom: none;
+  padding-top: 12px;
+  border-top: 2px dashed #9a8a7c;
+  font-size: 1.15rem;
 }
 
-.cart-name .error {
-  margin: 2px 0 0;
+.receipt-thanks {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 12px 0 16px;
 }
 
-/* ----- Sales page ----- */
-
-.table tr.clickable {
-  cursor: pointer;
+.receipt-actions {
+  display: flex;
+  gap: 8px;
 }
 
-.table tr.clickable:hover {
-  background: #fbf3e8;
+.receipt-actions button {
+  font-family: var(--font-sans);
 }
 
-/* Keeps a single receipt from stretching across the whole screen. */
-.narrow {
-  max-width: 420px;
+.receipt-actions .primary {
+  flex: 1; /* main button takes the space, Print sits beside it */
 }
 
-/* ----- Search and low stock (Stage 5) ----- */
+/* ----- Printing: only the receipt slip is printed ----- */
 
-.search {
-  width: 100%;
-  margin-bottom: 12px;
+@media print {
+  /* Hide everything, then show just the receipt. */
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible;
+  }
+
+  .card.receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 80mm; /* about the width of a till receipt */
+    border: none;
+    box-shadow: none;
+  }
+
+  .receipt-actions {
+    display: none; /* no buttons on paper */
+  }
 }
 
-.warning {
-  background: #fff4d6;
-  border: 1px solid #f0d58c;
-  color: #7a5a00;
-  border-radius: 6px;
-  padding: 8px 12px;
+/* ----- Narrow screens (phones) ----- */
+
+@media (max-width: 760px) {
+  .sell-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* Low stock row on the Products page */
-.table tr.low-stock td {
-  background: #fff8e6;
-}
+@media (max-width: 520px) {
+  .header {
+    border-radius: 0 0 10px 10px;
+    padding: 14px;
+  }
 
-.badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  background: #f0d58c;
-  color: #5c4300;
-}
+  .header h1 {
+    font-size: 1.35rem;
+  }
 
-/* Low stock tile on the Sell page */
-.product-tile.low-stock {
-  border-color: #e0b040;
-  background: #fffaf0;
-}
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
 
-.stock-text {
-  color: #888;
-}
+  .table th,
+  .table td {
+    padding: 8px 6px;
+  }
 
-.product-tile.low-stock .stock-text {
-  color: #9a6b00;
-  font-weight: 600;
+  /* Let Edit / Delete buttons wrap instead of pushing the table off screen */
+  .table td.actions {
+    white-space: normal;
+  }
+
+  .table td.actions button {
+    margin: 2px 0 2px 4px;
+  }
 }
