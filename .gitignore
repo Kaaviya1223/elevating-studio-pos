@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 database/pos.db
+.claude/
+CLAUDE.md
