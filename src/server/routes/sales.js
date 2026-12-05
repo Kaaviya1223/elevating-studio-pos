@@ -1,9 +1,11 @@
 // Sales routes: /api/sales
-//   POST /api/sales -> checkout (create a sale)
-// Sales history (GET routes) is added in Stage 4.
+//   GET  /api/sales     -> sales history (newest first)
+//   GET  /api/sales/:id -> one sale with its items (the receipt)
+//   POST /api/sales     -> checkout (create a sale)
 
 import { Router } from 'express';
 import db from '../db.js';
+import parseId from '../parseId.js';
 
 const router = Router();
 
@@ -34,8 +36,8 @@ const reduceStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id =
 // ----- Helpers -----
 
 // Reads one sale and its items. Returns null if the sale does not exist.
-// Used for the receipt after checkout (and by sales history in Stage 4).
-export function getSale(id) {
+// Used for the receipt after checkout and by GET /api/sales/:id.
+function getSale(id) {
   const sale = db.prepare('SELECT id, total_cents, created_at FROM sales WHERE id = ?').get(id);
   if (!sale) return null;
 
@@ -116,6 +118,34 @@ const checkout = db.transaction((lines) => {
 });
 
 // ----- Routes -----
+
+// GET /api/sales -> every sale, newest first, with how many items it had.
+// LEFT JOIN + GROUP BY: join each sale to its lines, then squash them back
+// into one row per sale while adding up the quantities.
+router.get('/', (req, res) => {
+  const sales = db
+    .prepare(`
+      SELECT s.id, s.total_cents, s.created_at,
+             COALESCE(SUM(si.quantity), 0) AS item_count
+      FROM sales s
+      LEFT JOIN sale_items si ON si.sale_id = s.id
+      GROUP BY s.id
+      ORDER BY s.id DESC
+    `)
+    .all();
+  res.json(sales);
+});
+
+// GET /api/sales/:id -> one sale with its items, for showing the receipt.
+router.get('/:id', (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Invalid sale id' });
+
+  const sale = getSale(id);
+  if (!sale) return res.status(404).json({ error: 'Sale not found' });
+
+  res.json(sale);
+});
 
 // POST /api/sales -> checkout. Replies 201 with the full sale (the receipt).
 router.post('/', (req, res) => {

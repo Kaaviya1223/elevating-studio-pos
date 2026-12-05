@@ -1,23 +1,31 @@
 // Sell page: product buttons on the left, the cart on the right.
 // After a successful checkout the cart is replaced by the receipt.
+//
+// Props:
+//   cart    - list of { productId, quantity }. It lives in App (not here)
+//             so it survives switching tabs.
+//   setCart - the state setter for the cart, also from App.
 
 import { useEffect, useState } from 'react';
 import { getProducts, checkout } from '../api.js';
 import { formatCents } from '../money.js';
 import Receipt from '../components/Receipt.jsx';
 
-export default function SellPage() {
+export default function SellPage({ cart, setCart }) {
   const [products, setProducts] = useState([]);
-  // The cart is a list of { productId, quantity }.
-  // Names and prices are looked up from `products` when showing it.
-  const [cart, setCart] = useState([]);
   const [receipt, setReceipt] = useState(null); // the last completed sale, or null
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function loadProducts() {
     try {
-      setProducts(await getProducts());
+      const list = await getProducts();
+      setProducts(list);
+      // The cart may hold a product that was deleted on the Products tab
+      // while we were away. Drop those lines so they can't be sent.
+      setCart((current) =>
+        current.filter((line) => list.some((product) => product.id === line.productId))
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -51,7 +59,7 @@ export default function SellPage() {
   }
 
   // Cart lines joined with product details, for display.
-  // A product deleted since the page loaded is skipped here (the server would reject it anyway).
+  // A line whose product is not (yet) in the list is skipped.
   const cartLines = cart
     .map((line) => ({ ...line, product: products.find((p) => p.id === line.productId) }))
     .filter((line) => line.product);
@@ -117,6 +125,10 @@ export default function SellPage() {
                 <div className="cart-name">
                   {product.name}
                   <div className="muted small">{formatCents(product.price_cents)} each</div>
+                  {/* Stock may have been lowered on the Products tab after this was added. */}
+                  {quantity > product.stock && (
+                    <div className="error small">Only {product.stock} in stock</div>
+                  )}
                 </div>
                 <div className="cart-qty">
                   <button onClick={() => changeQuantity(productId, -1)}>−</button>

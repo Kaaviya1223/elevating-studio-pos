@@ -43,3 +43,11 @@ export function deleteProduct(id) {
 export function checkout(items) {
   return request('/api/sales', { method: 'POST', body: JSON.stringify({ items }) });
 }
+
+export function getSales() {
+  return request('/api/sales');
+}
+
+export function getSale(id) {
+  return request(`/api/sales/${id}`);
+}

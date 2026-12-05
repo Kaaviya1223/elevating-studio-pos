@@ -249,3 +249,22 @@ button.small {
   font-size: 1.1rem;
   border-bottom: none;
 }
+
+.cart-name .error {
+  margin: 2px 0 0;
+}
+
+/* ----- Sales page ----- */
+
+.table tr.clickable {
+  cursor: pointer;
+}
+
+.table tr.clickable:hover {
+  background: #fbf3e8;
+}
+
+/* Keeps a single receipt from stretching across the whole screen. */
+.narrow {
+  max-width: 420px;
+}

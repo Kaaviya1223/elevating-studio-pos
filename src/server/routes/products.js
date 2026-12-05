@@ -6,6 +6,7 @@
 
 import { Router } from 'express';
 import db from '../db.js';
+import parseId from '../parseId.js';
 
 const router = Router();
 
@@ -30,12 +31,6 @@ function validateProduct(body = {}) {
     return { error: 'Stock must be a whole number, 0 or more' };
   }
   return { product: { name, price_cents, stock } };
-}
-
-// Turns the ":id" in the URL into a number, or null if it is not a valid id.
-function parseId(text) {
-  const id = Number(text);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 const findProduct = db.prepare('SELECT id, name, price_cents, stock FROM products WHERE id = ?');

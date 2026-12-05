@@ -4,11 +4,19 @@
 import { useState } from 'react';
 import SellPage from './pages/SellPage.jsx';
 import ProductsPage from './pages/ProductsPage.jsx';
+import SalesPage from './pages/SalesPage.jsx';
 
 const TABS = ['Sell', 'Products', 'Sales'];
 
 export default function App() {
   const [tab, setTab] = useState('Sell');
+
+  // The cart lives here, not in SellPage. App is never unmounted, so the
+  // cart survives when the user switches to another tab and back.
+  const [cart, setCart] = useState([]);
+
+  // Total number of items in the cart, shown on the Sell tab button.
+  const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
 
   return (
     <div className="app">
@@ -22,6 +30,7 @@ export default function App() {
               onClick={() => setTab(name)}
             >
               {name}
+              {name === 'Sell' && cartCount > 0 && ` (${cartCount})`}
             </button>
           ))}
         </nav>
@@ -31,11 +40,10 @@ export default function App() {
         {/*
           Only the selected page is shown. Switching tabs unmounts the old page,
           so each page re-fetches fresh data (e.g. stock) when it opens again.
-          The Sales page is built in Stage 4.
         */}
-        {tab === 'Sell' && <SellPage />}
+        {tab === 'Sell' && <SellPage cart={cart} setCart={setCart} />}
         {tab === 'Products' && <ProductsPage />}
-        {tab === 'Sales' && <p className="muted">The Sales page is coming soon.</p>}
+        {tab === 'Sales' && <SalesPage />}
       </main>
     </div>
   );
