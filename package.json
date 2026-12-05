@@ -1,4 +1,13 @@
 {
+  "name": "elevating-studio-pos",
+  "version": "1.0.0",
+  "description": "A simple Point of Sale web app for a small café",
+  "type": "module",
+  "scripts": {
+    "postinstall": "vite build",
+    "build": "vite build",
+    "start": "node src/server/index.js"
+  },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.1",
     "better-sqlite3": "^13.2.0",
@@ -7,13 +16,6 @@
     "react-dom": "^19.3.1",
     "vite": "^8.4.1"
   },
-  "name": "elevating-studio-pos",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kaaviya1223/elevating-studio-pos.git"
@@ -21,19 +23,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/Kaaviya1223/elevating-studio-pos/issues"
   },
   "homepage": "https://github.com/Kaaviya1223/elevating-studio-pos#readme"
-}
-{
-  "name": "simple-pos",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "postinstall": "vite build",
-    "build": "vite build",
-    "start": "node src/server/index.js"
-  }
 }
