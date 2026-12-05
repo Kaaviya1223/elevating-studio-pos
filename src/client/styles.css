@@ -59,3 +59,96 @@ button:disabled {
 .muted {
   color: #888;
 }
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+/* ----- Shared building blocks ----- */
+
+.card {
+  background: #fff;
+  border: 1px solid #e0d8ce;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+button.primary {
+  background: #6b4226;
+  border-color: #6b4226;
+  color: #fff;
+}
+
+button.danger {
+  color: #b3261e;
+  border-color: #e3b4b0;
+}
+
+.error {
+  color: #b3261e;
+  margin: 8px 0;
+}
+
+/* ----- Forms ----- */
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.form-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  flex: 1 1 150px;
+}
+
+input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #c9bcae;
+  border-radius: 6px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ----- Tables ----- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  padding: 0;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee6dc;
+}
+
+.table th.num,
+.table td.num {
+  text-align: right;
+}
+
+.table td.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table td.actions button {
+  margin-left: 6px;
+}
+
+.table tr.selected {
+  background: #fbf3e8;
+}

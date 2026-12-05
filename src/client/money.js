@@ -4,9 +4,14 @@
 // Change this to switch the currency symbol everywhere in the app.
 export const CURRENCY_SYMBOL = '$';
 
+// 350 -> "3.50" (no symbol; used to pre-fill a price input box)
+export function centsToPlain(cents) {
+  return (cents / 100).toFixed(2);
+}
+
 // 350 -> "$3.50"
 export function formatCents(cents) {
-  return `${CURRENCY_SYMBOL}${(cents / 100).toFixed(2)}`;
+  return `${CURRENCY_SYMBOL}${centsToPlain(cents)}`;
 }
 
 // "3.50" -> 350, "4" -> 400, "0.5" -> 50

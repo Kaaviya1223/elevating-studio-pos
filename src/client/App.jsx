@@ -2,6 +2,7 @@
 // We keep the current tab in plain React state instead of using a router library.
 
 import { useState } from 'react';
+import ProductsPage from './pages/ProductsPage.jsx';
 
 const TABS = ['Sell', 'Products', 'Sales'];
 
@@ -26,8 +27,9 @@ export default function App() {
       </header>
 
       <main>
-        {/* Placeholders: each page is built in a later stage. */}
-        <p className="muted">The {tab} page is coming soon.</p>
+        {/* Only the selected page is shown. Sell and Sales are built in later stages. */}
+        {tab === 'Products' && <ProductsPage />}
+        {tab !== 'Products' && <p className="muted">The {tab} page is coming soon.</p>}
       </main>
     </div>
   );
