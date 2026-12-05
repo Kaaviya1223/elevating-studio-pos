@@ -1,14 +1,17 @@
-// Products page: a form at the top (add or edit) and a table of all products.
+// Products page: a form at the top (add or edit) and a table of all products,
+// with a search box and a warning for products that are low on stock.
 
 import { useEffect, useState } from 'react';
 import { getProducts, createProduct, updateProduct, deleteProduct } from '../api.js';
 import { formatCents } from '../money.js';
+import { LOW_STOCK_THRESHOLD, isLowStock, filterProducts } from '../productHelpers.js';
 import ProductForm from '../components/ProductForm.jsx';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [editing, setEditing] = useState(null); // the product being edited, or null
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
 
   // Fetch the latest list from the server.
   async function loadProducts() {
@@ -47,6 +50,10 @@ export default function ProductsPage() {
     }
   }
 
+  // Worked out from state on every render (no extra state needed).
+  const visibleProducts = filterProducts(products, search);
+  const lowStockCount = products.filter(isLowStock).length;
+
   return (
     <section>
       {/*
@@ -63,6 +70,21 @@ export default function ProductsPage() {
 
       {error && <p className="error">{error}</p>}
 
+      {lowStockCount > 0 && (
+        <p className="warning">
+          ⚠ {lowStockCount} {lowStockCount === 1 ? 'product is' : 'products are'} low on stock (
+          {LOW_STOCK_THRESHOLD} or fewer left).
+        </p>
+      )}
+
+      <input
+        type="search"
+        className="search"
+        placeholder="Search products…"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
       <table className="card table">
         <thead>
           <tr>
@@ -73,9 +95,18 @@ export default function ProductsPage() {
           </tr>
         </thead>
         <tbody>
-          {products.map((product) => (
-            <tr key={product.id} className={editing?.id === product.id ? 'selected' : ''}>
-              <td>{product.name}</td>
+          {visibleProducts.map((product) => (
+            <tr
+              key={product.id}
+              className={[
+                editing?.id === product.id ? 'selected' : '',
+                isLowStock(product) ? 'low-stock' : '',
+              ].join(' ')}
+            >
+              <td>
+                {product.name}
+                {isLowStock(product) && <span className="badge">Low stock</span>}
+              </td>
               <td className="num">{formatCents(product.price_cents)}</td>
               <td className="num">{product.stock}</td>
               <td className="actions">
@@ -86,10 +117,12 @@ export default function ProductsPage() {
               </td>
             </tr>
           ))}
-          {products.length === 0 && (
+          {visibleProducts.length === 0 && (
             <tr>
               <td colSpan="4" className="muted">
-                No products yet. Add one above.
+                {products.length === 0
+                  ? 'No products yet. Add one above.'
+                  : `No products match "${search}".`}
               </td>
             </tr>
           )}

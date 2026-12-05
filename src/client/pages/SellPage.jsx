@@ -9,10 +9,12 @@
 import { useEffect, useState } from 'react';
 import { getProducts, checkout } from '../api.js';
 import { formatCents } from '../money.js';
+import { isLowStock, filterProducts } from '../productHelpers.js';
 import Receipt from '../components/Receipt.jsx';
 
 export default function SellPage({ cart, setCart }) {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState('');
   const [receipt, setReceipt] = useState(null); // the last completed sale, or null
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,6 +66,9 @@ export default function SellPage({ cart, setCart }) {
     .map((line) => ({ ...line, product: products.find((p) => p.id === line.productId) }))
     .filter((line) => line.product);
 
+  // Tiles that match the search box (all of them when it is empty).
+  const visibleProducts = filterProducts(products, search);
+
   // This total is ONLY for display. The server works out the real total.
   const displayTotal = cartLines.reduce(
     (sum, line) => sum + line.product.price_cents * line.quantity,
@@ -88,26 +93,45 @@ export default function SellPage({ cart, setCart }) {
 
   return (
     <section className="sell-layout">
-      {/* Left: products to pick from */}
-      <div className="product-grid">
-        {products.map((product) => {
-          const left = product.stock - quantityInCart(product.id);
-          return (
-            <button
-              key={product.id}
-              className="product-tile"
-              disabled={left <= 0 || receipt !== null}
-              onClick={() => changeQuantity(product.id, 1)}
-            >
-              <strong>{product.name}</strong>
-              <span>{formatCents(product.price_cents)}</span>
-              <span className="muted small">
-                {product.stock === 0 ? 'Sold out' : `${product.stock} in stock`}
-              </span>
-            </button>
-          );
-        })}
+      {/* Left: search box and products to pick from */}
+      <div>
+        <input
+          type="search"
+          className="search"
+          placeholder="Search products…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <div className="product-grid">
+          {/* Search only hides tiles; it never changes what is in the cart. */}
+          {visibleProducts.map((product) => {
+            const left = product.stock - quantityInCart(product.id);
+            return (
+              <button
+                key={product.id}
+                className={isLowStock(product) ? 'product-tile low-stock' : 'product-tile'}
+                disabled={left <= 0 || receipt !== null}
+                onClick={() => changeQuantity(product.id, 1)}
+              >
+                <strong>{product.name}</strong>
+                <span>{formatCents(product.price_cents)}</span>
+                <span className="small stock-text">
+                  {product.stock === 0
+                    ? 'Sold out'
+                    : isLowStock(product)
+                      ? `Low stock: ${product.stock} left`
+                      : `${product.stock} in stock`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {products.length === 0 && <p className="muted">No products. Add some on the Products tab.</p>}
+        {products.length > 0 && visibleProducts.length === 0 && (
+          <p className="muted">No products match "{search}".</p>
+        )}
       </div>
 
       {/* Right: either the receipt or the cart */}

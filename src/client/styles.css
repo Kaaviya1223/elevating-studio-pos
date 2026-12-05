@@ -268,3 +268,48 @@ button.small {
 .narrow {
   max-width: 420px;
 }
+
+/* ----- Search and low stock (Stage 5) ----- */
+
+.search {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.warning {
+  background: #fff4d6;
+  border: 1px solid #f0d58c;
+  color: #7a5a00;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+/* Low stock row on the Products page */
+.table tr.low-stock td {
+  background: #fff8e6;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: #f0d58c;
+  color: #5c4300;
+}
+
+/* Low stock tile on the Sell page */
+.product-tile.low-stock {
+  border-color: #e0b040;
+  background: #fffaf0;
+}
+
+.stock-text {
+  color: #888;
+}
+
+.product-tile.low-stock .stock-text {
+  color: #9a6b00;
+  font-weight: 600;
+}
