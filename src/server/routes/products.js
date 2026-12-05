@@ -10,6 +10,14 @@ import parseId from '../parseId.js';
 
 const router = Router();
 
+// Upper limits for a product, realistic for a café.
+// 1. They catch typing mistakes (e.g. 4500 instead of 45.00).
+// 2. They keep every total far below the largest whole number JavaScript can
+//    store exactly (about 9 quadrillion), so money always stays exact integer
+//    cents. The biggest possible sale line (10,000 × $1,000) is 1,000,000,000 cents.
+const MAX_PRICE_CENTS = 100_000; // $1,000.00
+const MAX_STOCK = 10_000;
+
 // Checks the request body for add/edit.
 // Returns { product } when valid, or { error } with a message for the user.
 // The browser converts "4.50" to 450 before sending, so here price_cents
@@ -27,8 +35,14 @@ function validateProduct(body = {}) {
   if (!Number.isSafeInteger(price_cents) || price_cents < 0) {
     return { error: 'Price must be a whole number of cents, 0 or more' };
   }
+  if (price_cents > MAX_PRICE_CENTS) {
+    return { error: `Price must be ${MAX_PRICE_CENTS / 100} or less` };
+  }
   if (!Number.isSafeInteger(stock) || stock < 0) {
     return { error: 'Stock must be a whole number, 0 or more' };
+  }
+  if (stock > MAX_STOCK) {
+    return { error: `Stock must be ${MAX_STOCK} or less` };
   }
   return { product: { name, price_cents, stock } };
 }
