@@ -3,18 +3,21 @@
   "version": "1.0.0",
   "description": "A simple Point of Sale web app for a small café",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "postinstall": "vite build",
     "build": "vite build",
     "start": "node src/server/index.js"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
-    "better-sqlite3": "^13.2.0",
-    "express": "^5.3.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "vite": "^8.4.1"
+    "@vitejs/plugin-react": "^4.7.0",
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.22.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.21"
   },
   "repository": {
     "type": "git",
@@ -26,5 +29,8 @@
   "bugs": {
     "url": "https://github.com/Kaaviya1223/elevating-studio-pos/issues"
   },
-  "homepage": "https://github.com/Kaaviya1223/elevating-studio-pos#readme"
+  "homepage": "https://github.com/Kaaviya1223/elevating-studio-pos#readme",
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true
+  }
 }
