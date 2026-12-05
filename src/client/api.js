@@ -35,3 +35,11 @@ export function updateProduct(id, product) {
 export function deleteProduct(id) {
   return request(`/api/products/${id}`, { method: 'DELETE' });
 }
+
+// ----- Sales -----
+
+// items: [{ productId, quantity }]. Only ids and quantities are sent;
+// the server looks up the real prices itself.
+export function checkout(items) {
+  return request('/api/sales', { method: 'POST', body: JSON.stringify({ items }) });
+}

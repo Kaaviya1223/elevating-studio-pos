@@ -5,6 +5,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import productsRouter from './routes/products.js';
+import salesRouter from './routes/sales.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(here, '..', '..', 'dist');
@@ -17,6 +18,7 @@ app.use(express.json());
 
 // API routes
 app.use('/api/products', productsRouter);
+app.use('/api/sales', salesRouter);
 
 // Unknown /api URLs get a JSON 404 instead of the React page.
 app.use('/api', (req, res) => {

@@ -2,6 +2,7 @@
 // We keep the current tab in plain React state instead of using a router library.
 
 import { useState } from 'react';
+import SellPage from './pages/SellPage.jsx';
 import ProductsPage from './pages/ProductsPage.jsx';
 
 const TABS = ['Sell', 'Products', 'Sales'];
@@ -27,9 +28,14 @@ export default function App() {
       </header>
 
       <main>
-        {/* Only the selected page is shown. Sell and Sales are built in later stages. */}
+        {/*
+          Only the selected page is shown. Switching tabs unmounts the old page,
+          so each page re-fetches fresh data (e.g. stock) when it opens again.
+          The Sales page is built in Stage 4.
+        */}
+        {tab === 'Sell' && <SellPage />}
         {tab === 'Products' && <ProductsPage />}
-        {tab !== 'Products' && <p className="muted">The {tab} page is coming soon.</p>}
+        {tab === 'Sales' && <p className="muted">The Sales page is coming soon.</p>}
       </main>
     </div>
   );
