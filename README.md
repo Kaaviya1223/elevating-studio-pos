@@ -13,6 +13,7 @@ React (Vite) frontend, Node.js + Express backend, SQLite database (better-sqlite
 | Tool | How it was used |
 |---|---|
 | **Claude Code** (AI assistant, Anthropic) | Planned the app and wrote the code in six stages. I reviewed, tested and committed each stage myself before the next one started. |
+| **Claude** (claude.ai chat, Anthropic) | Used to plan the approach, write prompts for Claude Code, review each stage's report, and troubleshoot Git, Codespaces and Node version problems. |
 | **GitHub Codespaces** | Cloud development environment where the app was built, run and tested. |
 | **Node.js** | Runs the backend server and the npm scripts. Tested on Node 18 and Node 24. |
 | **Express** | Web server: serves the JSON API under `/api` and the built React app. |
@@ -28,16 +29,6 @@ No UI libraries, no TypeScript, and no other runtime packages are used.
 
 **Requirement:** Node.js **18 or newer** (set in `package.json` under `engines`). Check with `node -v`.
 
-> **Which Node version?** The app is tested on Node 18 and Node 24. For the fastest install, use **Node 18, 20 or 22**.
-> On Node 24 or newer, better-sqlite3 may compile from source during `npm install` (about 2 minutes), which needs Python and a C++ compiler.
-> If the install fails, switch to Node 22 and install again:
->
-> ```bash
-> nvm install 22
-> nvm use 22
-> npm install
-> ```
-
 ```bash
 git clone https://github.com/Kaaviya1223/elevating-studio-pos.git
 cd elevating-studio-pos
@@ -46,6 +37,16 @@ npm start
 ```
 
 Then open **http://localhost:3000**. (In GitHub Codespaces, open port 3000 from the **Ports** tab.)
+
+> **Which Node version?** The app is tested on Node 18 and Node 24. For the fastest install, use **Node 18 (tested) or another LTS version**.
+> On Node 24 or newer, better-sqlite3 may compile from source during `npm install` (about 2 minutes), which needs Python and a C++ compiler.
+> If the install fails, switch to Node 22 and install again:
+>
+> ```bash
+> nvm install 22
+> nvm use 22
+> npm install
+> ```
 
 What happens:
 
